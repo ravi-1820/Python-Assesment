@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<div class="row mt-4 mb-4">
+    <div class="col-12">
+        <h2 class="display-6 font-weight-bold text-danger">🛡️ Admin Control Panel</h2>
+        <p class="text-muted">Oversee all users, teams, and task statistics across the platform.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- Reports overview -->
+    <div class="col-md-3">
+        <div class="card bg-primary text-white text-center p-4 rounded shadow-sm border-0">
+            <h1 class="display-5 font-weight-bold">{{ reports.total }}</h1>
+            <p class="mb-0 text-uppercase fw-bold opacity-75 small">Total Tasks</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white text-center p-4 rounded shadow-sm border-0">
+            <h1 class="display-5 font-weight-bold">{{ reports.completed }}</h1>
+            <p class="mb-0 text-uppercase fw-bold opacity-75 small">Completed</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark text-center p-4 rounded shadow-sm border-0">
+            <h1 class="display-5 font-weight-bold">{{ reports.in_progress }}</h1>
+            <p class="mb-0 text-uppercase fw-bold opacity-75 small">In Progress</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white text-center p-4 rounded shadow-sm border-0">
+            <h1 class="display-5 font-weight-bold">{{ reports.pending }}</h1>
+            <p class="mb-0 text-uppercase fw-bold opacity-75 small">Pending</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 d-flex align-items-stretch">
+    <!-- Users List -->
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm h-100 border-0 bg-white">
+            <h4 class="mb-4">👥 Registered Users ({{ users|length }})</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Email</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td><strong>{{ u.username }}</strong></td>
+                            <td>
+                                {% if u.is_admin %}
+                                <span class="badge bg-danger">Admin</span>
+                                {% else %}
+                                <span class="badge bg-primary">Regular</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="text-muted small">{{ u.email }}</span></td>
+                            <td><span class="text-muted small">{{ u.date_joined|date:"M d, Y" }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teams List -->
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm h-100 border-0 bg-white">
+            <h4 class="mb-4">🚀 Teams ({{ teams|length }})</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Team Name</th>
+                            <th>Members</th>
+                            <th>Created By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for team in teams %}
+                        <tr>
+                            <td><strong>{{ team.name }}</strong></td>
+                            <td><span class="badge bg-secondary">{{ team.members.count }}</span></td>
+                            <td><span class="text-muted small">{{ team.created_by.username }}</span></td>
+                            <td>
+                                <a href="{% url 'team_board' team.id %}"
+                                    class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-none">View Board</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">No teams created.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

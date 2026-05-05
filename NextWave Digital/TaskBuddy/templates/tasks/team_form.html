@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4 shadow-sm border-0">
+            <h2 class="text-center mb-4 font-weight-bold">{{ title }}</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary w-100 py-2 fs-5 mt-3 rounded-pill">Save Team</button>
+            </form>
+            <p class="text-center mt-3 text-muted"><a href="{% url 'home' %}" class="text-decoration-none">Cancel</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

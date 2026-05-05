@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row align-items-start mt-4 gx-5">
+    <div class="col-{% if task %}md-6{% else %}lg-8 mx-auto{% endif %}">
+        <div class="card p-4 shadow-sm border-0 border-top border-4 border-primary">
+            <h2 class="mb-4">{{ title }}</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="gy-3">
+                    {{ form.as_p }}
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Save Task</button>
+                    {% if task and task.id %}
+                    <a href="{% url 'task_delete' task.id %}" class="btn btn-danger rounded-pill px-4"
+                        onclick="return confirm('Are you sure?')">Delete</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if task %}
+    <div class="col-md-6 mt-4 mt-md-0">
+        <div class="card p-4 shadow-sm border-0 bg-white">
+            <h4 class="mb-3">💬 Comments</h4>
+            <div class="comments-list mb-4" style="max-height: 300px; overflow-y: auto;">
+                {% for comment in comments %}
+                <div class="bg-light p-2 mb-2 rounded border-start border-3 border-secondary">
+                    <strong>{{ comment.user.username }}</strong>
+                    <span class="text-muted small">({{ comment.created_at|date:"M d, Y h:i a" }})</span>
+                    <p class="mb-0 mt-1 small">{{ comment.content }}</p>
+                </div>
+                {% empty %}
+                <p class="text-muted small">No comments yet.</p>
+                {% endfor %}
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="comment_submit" value="1">
+                {{ c_form.as_p }}
+                <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill w-100">Post Comment</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
