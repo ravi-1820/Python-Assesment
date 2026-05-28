@@ -1,152 +1,147 @@
-# ================================================
-# EduTrack - Attendance Management System 
-# ================================================
+# EduTrack - Attendance Management System
 
-attendance_records = []  # List to store attendance as dictionaries
+# List to store all daily records
+attendance_records = []
 
-
-# --- Function to mark attendance ---
 def mark_attendance():
     print("\n--- Mark Attendance ---")
-    try:
-        name = input("Enter Student Name: ").strip()
-        roll_no = input("Enter Roll Number: ").strip()
-        course = input("Enter Course: ").strip()
-        date = input("Enter Date (DD-MM-YYYY): ").strip()
-        status = input("Enter Status (P/A): ").strip().upper()
+    name = input("Enter Name: ")
+    roll_no = input("Enter Roll No: ")
+    course = input("Enter Course: ")
+    date = input("Enter Date (DD-MM-YYYY): ")
+    status = input("Enter Status (P for Present / A for Absent): ")
 
-        # Input validations
-        if not (name and roll_no and course and date and status):
-            raise ValueError("All fields are required!")
+    # Input validation (Empty checks)
+    if name == "" or roll_no == "" or course == "" or date == "" or status == "":
+        print("Error: All fields are required.")
+        return
 
-        # Prevent duplicate entry for same date & roll number
-        for record in attendance_records:
-            if record['roll_no'] == roll_no and record['date'] == date:
-                raise ValueError("Attendance already marked for this student on this date.")
+    if status != 'P' and status != 'p' and status != 'A' and status != 'a':
+        print("Error: Status must be P or A.")
+        return
 
-        if status not in ['P', 'A']:
-            raise ValueError("Invalid status! Please enter 'P' for Present or 'A' for Absent.")
+    # Check for duplicate entries
+    for record in attendance_records:
+        if record["roll_no"] == roll_no and record["date"] == date:
+            print("Error: Attendance for this student on this date is already marked.")
+            return
 
-        attendance_records.append({
-            'name': name,
-            'roll_no': roll_no,
-            'course': course,
-            'date': date,
-            'status': status
-        })
+    # Create dictionary and store uppercase P/A
+    if status == 'p':
+        status = 'P'
+    if status == 'a':
+        status = 'A'
 
-        print("✅ Attendance recorded successfully.")
+    record = {
+        "name": name,
+        "roll_no": roll_no,
+        "course": course,
+        "date": date,
+        "status": status
+    }
 
-    except ValueError as ve:
-        print(f"❌ Error: {ve}")
+    # Add dictionary to our main list
+    attendance_records.append(record)
+    print("Attendance saved successfully!")
 
-    except Exception as e:
-        print(f"⚠️ Unexpected Error: {e}")
+def view_student_report():
+    print("\n--- Student Report ---")
+    search_roll = input("Enter Roll No to search: ")
+    
+    total_days = 0
+    present_days = 0
 
-# --- Function to view attendance for a specific student ---
-def student_report():
-    print("\n--- Student Attendance Report ---")
-    try:
-        roll_no = input("Enter Roll Number: ").strip()
-        if not roll_no:
-            raise ValueError("Roll number cannot be empty.")
-
-        student_records = [r for r in attendance_records if r['roll_no'] == roll_no]
-
-        if not student_records:
-            raise LookupError("No records found for this student.")
-
-        total_days = len(student_records)
-        present_days = sum(1 for r in student_records if r['status'] == 'P')
+    # Go through list to count days
+    for record in attendance_records:
+        if record["roll_no"] == search_roll:
+            total_days = total_days + 1
+            if record["status"] == "P":
+                present_days = present_days + 1
+    
+    if total_days == 0:
+        print("No record found for this student.")
+    else:
         absent_days = total_days - present_days
-        attendance_percent = (present_days / total_days) * 100
-
-        print(f"\nReport for Roll No: {roll_no}")
-        print(f"Total Days: {total_days}")
-        print(f"Present: {present_days}")
-        print(f"Absent: {absent_days}")
-        print(f"Attendance %: {attendance_percent:.2f}%")
-
+       
+        # Percentage calculation
+        attendance_percent = (present_days / total_days) * 100 
+        print("\nReport for Roll No:", search_roll)
+        print("Total Days:", total_days)
+        print("Present Days:", present_days)
+        print("Absent Days:", absent_days)
+        print("Attendance Percentage:", attendance_percent, "%")
+        
+        # Defaulter check
         if attendance_percent < 75:
-            print("⚠️ Defaulter: Attendance below 75%!")
+            print("*** ALERT: This student is a defaulter (below 75%) ***")
 
-    except ValueError as ve:
-        print(f"❌ Error: {ve}")
+def view_class_report():
+    print("\n--- Class Report ---")
+    if len(attendance_records) == 0:
+        print("No records available.")
+        return
+        
+    # First, find all unique roll numbers
+    unique_rolls = []
+    for record in attendance_records:
+        if record["roll_no"] not in unique_rolls:
+            unique_rolls.append(record["roll_no"])
+            
+    # Print table header
+    print("Roll No | Name | Total | Present | Absent | Percent | Defaulter")
+    print("----------------------------------------------------------------")
+    
+    # Calculate and print stats for each unique student
+    for roll in unique_rolls:
+        total = 0
+        present = 0
+        student_name = ""
+        
+        # Go through the main list to count this student's data
+        for record in attendance_records:
+            if record["roll_no"] == roll:
+                student_name = record["name"]
+                total = total + 1
+                if record["status"] == "P":
+                    present = present + 1
+                    
+        absent = total - present
+        percent = (present / total) * 100
+        
+        defaulter = "No"
+        if percent < 75:
+            defaulter = "Yes"
+            
+        # Print tabular format using basic print
+        print(roll, "|", student_name, "|", total, "|", present, "|", absent, "|", percent, "% |", defaulter)
 
-    except LookupError as le:
-        print(f"⚠️ {le}")
-
-    except Exception as e:
-        print(f"⚠️ Unexpected Error: {e}")
-
-
-# --- Function to view full class report ---
-def class_report():
-    print("\n--- Class Attendance Summary ---")
-    try:
-        if not attendance_records:
-            raise LookupError("No attendance data available.")
-
-        students = {}
-        for r in attendance_records:
-            roll = r['roll_no']
-            if roll not in students:
-                students[roll] = {'name': r['name'], 'total': 0, 'present': 0}
-            students[roll]['total'] += 1
-            if r['status'] == 'P':
-                students[roll]['present'] += 1
-
-        print(f"{'Roll No':<10}{'Name':<20}{'Total':<10}{'Present':<10}{'Absent':<10}{'Attendance%':<15}{'Defaulter':<10}")
-        print("-" * 80)
-
-        for roll, data in students.items():
-            total = data['total']
-            present = data['present']
-            absent = total - present
-            percent = (present / total) * 100
-            defaulter = "YES" if percent < 75 else "NO"
-            print(f"{roll:<10}{data['name']:<20}{total:<10}{present:<10}{absent:<10}{percent:<15.2f}{defaulter:<10}")
-
-    except LookupError as le:
-        print(f"⚠️ {le}")
-
-    except Exception as e:
-        print(f"⚠️ Unexpected Error: {e}")
-
-
-# --- Main Menu with Exception Handling ---
 def main():
+    print(" ----- Welcome to EduTrack System ------")
     while True:
-        try:
-            print(" ----- Welcome to Bright Future Academy -----")
-            print("\n===== EduTrack - Attendance Management System =====")
-            print("1. Mark Attendance")
-            print("2. View Student Report")
-            print("3. View Class Report")
-            print("4. Exit")
+        print("\n=== Main Menu ===")
+        print("1. Mark Attendance")
+        print("2. View Student Report")
+        print("3. View Class Report")
+        print("4. Exit")
+        
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            mark_attendance()
 
-            choice = input("Enter your choice (1-4): ").strip()
+        elif choice == "2":
+            view_student_report()
 
-            if choice == '1':
-                mark_attendance()
-            elif choice == '2':
-                student_report()
-            elif choice == '3':
-                class_report()
-            elif choice == '4':
-                print("👋 Exiting EduTrack. Goodbye!")
-                break
-            else:
-                print("❌ Invalid choice! Please select a valid option (1-4).")
+        elif choice == "3":
+            view_class_report()
 
-        except KeyboardInterrupt:
-            print("\n⚠️ Program interrupted by user. Exiting safely...")
+        elif choice == "4":
+            print("Exiting EduTrack. Goodbye!")
             break
+        
+        else:
+            print("Invalid choice. Try again.")
 
-        except Exception as e:
-            print(f"⚠️ Unexpected Error in Main Menu: {e}")
-
-
-# --- Run the Program ---
+# Start program
 if __name__ == "__main__":
     main()
